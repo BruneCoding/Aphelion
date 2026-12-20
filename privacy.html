@@ -1,0 +1,196 @@
+<!doctype html>
+<!--
+  Aphelion · Privacy Policy
+-->
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://clouds.stardash.live" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-sans-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-sans-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-mono-400.woff2" crossorigin>
+<link rel="preconnect" href="https://sats.stardash.live" crossorigin>
+<link rel="dns-prefetch" href="https://tiles.maps.eox.at">
+<link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
+<meta name="theme-color" content="#171717">
+<title>Privacy — Aphelion</title>
+<meta name="description" content="What Aphelion does, and does not, do with your data.">
+<link rel="icon" type="image/png" href="assets/favicon-32-D1nGeggQ-r2.png" sizes="32x32">
+<link rel="icon" type="image/png" href="assets/favicon-16-Db2Pncwz-r2.png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-CX6lUgHN-r2.png">
+<!-- Match the theme the viewer chose on the dashboard. Same-origin, so their
+     saved settings are readable here; without it somebody on the light or a
+     high-contrast scheme clicks a footer link and lands on a black page.
+     Deliberately INLINE and in <head> rather than in privacy.ts: a module
+     script is deferred until after first paint, which would show the default
+     dark page for a frame before repainting light. Nothing is written back. -->
+<script>
+try{
+  var S=JSON.parse(localStorage.getItem("sx_f13_settings_v1")||"{}");
+  var L=["light","hc-light","departure-light","sepia"];
+  if(["dark","hc-dark","departure","phosphor","blueprint","night"].concat(L).indexOf(S.theme)>=0){
+    document.documentElement.setAttribute("data-theme",S.theme);
+    /* data-scheme is what the stylesheet's light-only rules read, exactly as on
+       the dashboard, so the two never disagree about which schemes are light. */
+    document.documentElement.setAttribute("data-scheme",L.indexOf(S.theme)>=0?"light":"dark");
+  }
+}catch(e){}
+</script>
+  <link rel="stylesheet" crossorigin href="assets/fonts-DydNjL-P-r2.css">
+  <link rel="stylesheet" crossorigin href="assets/privacy-DP3hkFYD-r2.css">
+<link rel="stylesheet" crossorigin href="assets/aphelion.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">APHELION</div>
+    <h1>Privacy Policy</h1>
+    <p class="upd">Last updated 11 December 2026</p>
+  </header>
+
+  <main>
+    <p class="lede">Aphelion is a free, personal project that displays live (and archived)
+      Starship and Dragon telemetry data from SpaceX's API. There are no accounts, no sign-ups and nothing to fill
+      in, so there&rsquo;s not a whole lot to say here!</p>
+
+    <section>
+      <h2>What data does Aphelion collect?</h2>
+      <p>Nothing. This site has no analytics, no tracking pixels, no advertising
+        and no cookies of its own. I have no clue who you are, I can't tell one
+        visitor from another, and I have no way to contact you unless you email
+        me yourself. That includes your location, your phone&rsquo;s sensors,
+        and anything from the camera: see <b>Your location</b> and <b>The camera
+        and motion sensors</b> below.</p>
+    </section>
+
+    <section>
+      <h2>What your browser keeps</h2>
+      <p>The dashboard saves a little data in your own browser so it looks the
+        same when you come back. For example, your theme, typeface, corner style and map choices, your StarSim difficulty, landing guide, colour and direction options, which chart view
+        you were using, the layout you built on the advanced console&rsquo;s Custom
+        tab, the viewing place you set for the Sky view and Passes Overhead, and a short buffer of the flight data already on screen
+        so a reload is instant. All of it stays on your device. None of it is
+        sent to me or to anyone else, and you can wipe it at any time with
+        <b>Reset local storage</b> in the settings panel, or by clearing site
+        data in your browser.</p>
+    </section>
+
+    <section>
+      <h2>Your location</h2>
+      <p><b>Direct distance to the vehicle</b> is an optional setting (by default
+        it is off unless you explicitly turn it on in the &lsquo;Experimental
+        Settings&rsquo; menu) that shows how far the ship is from your current
+        location in a straight line, and then marks where you are on the map and
+        the 3D globe.</p>
+      <p>Distance to Vehicle and the AR view are the settings on this site
+        that ask your browser for anything from your device (note that currently,
+        AR mode is not available on non-mobile platforms). Your browser is only
+        asked once you turn one of them on, and a popup explains what happens and
+        why before the browser&rsquo;s own permission popup appears. Your location
+        is used in the page you are looking at and nowhere
+        else. It is never written to your browser&rsquo;s storage, never put in a
+        link, never sent to Aphelion or to any other service, and never recorded
+        anywhere. Turning the setting off, or closing the tab ends location
+        use.</p>
+      <p>Passes Overhead, in the Starlink tab of the advanced console, the
+        Sky view and the Sonic Boom panel share one viewing place. You can type it, which needs no
+        permission at all, or press Use my location. Either way everything is
+        worked out on your device. The viewing place is saved in your browser
+        with your other preferences so it is still there when you come back; it
+        is never put in a link and never sent anywhere, and Forget this place in
+        the settings panel removes it.</p>
+      <p>The setting itself (ie, the bool itself if it&rsquo;s toggled on or off)
+        is saved with your other preferences, as described above. Your location
+        for Direct distance and the AR view is not, so every time the page loads it has to ask your browser again.
+        Permission is your browser&rsquo;s to remember or forget, and you can
+        withdraw it there at any time!</p>
+    </section>
+
+    <section>
+      <h2>The camera and motion sensors</h2>
+      <p>AR mode is an optional view that shows where the ship is in the sky
+        above you; it is designed to aid anyone watching from the ground to catch
+        a glimpse of the Ship during a re-light or simply passing overhead. It is
+        off unless you open it, and it needs three things: your location (read
+        above), your phone&rsquo;s rear camera, and your device&rsquo;s compass
+        and tilt sensors.</p>
+      <p>The camera feed is shown on your screen and nowhere else. It is never
+        recorded, never uploaded and never saved. No photos, no frames, no video,
+        nothing. I can&rsquo;t look at it, analyse it or store it; it is simply
+        what the trajectory is drawn on top of. Closing AR mode, switching tabs
+        or app, or leaving the page stops the camera immediately, and the little
+        indicator light your phone shows will go out with it.</p>
+      <p>The compass and tilt readings are used only to work out which way you
+        are pointing, so the overlay sits on the right part of the sky. They are
+        used as they arrive and, like all other data on this site, they are not
+        saved or sent anywhere.</p>
+      <p>Same as with your location: your browser asks you first, there is a
+        popup before that explaining what it is for, and you can withdraw
+        permission in your browser whenever you like!</p>
+    </section>
+
+    <section>
+      <h2>Hosting</h2>
+      <p>Aphelion runs on Cloudflare. Like every web host, Cloudflare records
+        basic request information such as your IP address for security and to
+        keep the service running. I do not use those records to build any
+        picture of who visits, and I do not export or share them.</p>
+    </section>
+
+    <section>
+      <h2>Other services the page loads</h2>
+      <p>Some parts of the dashboard are drawn using services I do not run. When
+        one of them loads, your browser talks to it directly, and it will see
+        your IP address and which browser you are using, the same as visiting
+        any website. These are:</p>
+      <ul>
+        <li><b>CARTO</b> and <b>EOX</b>, which supply the map and satellite
+          imagery on the ground track and 3D views.</li>
+        <li><b>NASA</b>, which supplies the city lights on the ground track map
+          and the 3D globe when <b>Night side</b> is on, as it is unless you
+          turn it off in the settings. Turn it off, or use the Simple map style,
+          and nothing is fetched from NASA.</li>
+        <li><b>YouTube</b> and <b>X</b>, on the Live Stream tab, and in the
+          small player on the Trajectory tab once you open it, where the launch
+          broadcast and mission updates are embedded. These are the only
+          pieces here that may store data on your device, and only once one of
+          them loads or you press play. Their own privacy policies apply to
+          them. Stay off that tab and leave the player closed, and neither is
+          ever contacted.</li>
+      </ul>
+      <p>This page itself loads none of them.</p>
+    </section>
+
+    <section>
+      <h2>The flight data</h2>
+      <p>The telemetry the site records and offers for download is SpaceX's
+        published vehicle data: where the vehicle was, speed, altitude, etc. It
+        contains nothing about the people looking at it.</p>
+      <p>Aphelion is an independent project and is not affiliated with,
+        endorsed by, or sponsored by SpaceX.</p>
+    </section>
+
+    <section>
+      <h2>Children</h2>
+      <p>The site is for a general audience and collects nothing from anyone, of
+        any age.</p>
+    </section>
+
+    <section>
+      <h2>Changes and contact</h2>
+      <p>If any of the above changes, this page changes with it and the date at
+        the top will update as such. Feel free to send any questions, feature requests, or feedback to
+        <a href="cdn-cgi/l/email-protection.html#1c76736f745c6f687d6e787d6f743270756a79"><span class="__cf_email__" data-cfemail="adc7c2dec5edded9ccdfc9ccdec583c1c4dbc8">[email&#160;protected]</span></a>.</p>
+    </section>
+  </main>
+
+  <footer>
+    <a class="btn" href="index.html">Return to Dashboard</a>
+  </footer>
+</div>
+
+<script data-cfasync="false" src="cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script></body>
+
+</html>

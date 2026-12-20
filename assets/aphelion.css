@@ -1,0 +1,116 @@
+/* ============================================================
+   Aphelion design system — Vercel-inspired override layer
+   Loaded LAST on every page. Rethemes the dashboard's design
+   tokens (ink / canvas / hairline palette, Geist type, stacked
+   shadows, tightened radii) without touching layout logic.
+   All rules ride on the app's own CSS custom properties.
+   ============================================================ */
+
+/* ---------- Geist (sans) + Geist Mono, self-hosted ---------- */
+@font-face{font-family:Geist;src:url(fonts/geist-sans-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Geist;src:url(fonts/geist-sans-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:Geist;src:url(fonts/geist-sans-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+
+/* ---------- Typography + geometry tokens (every theme) ---------- */
+:root,:root[data-theme=dark],:root[data-theme=light],:root[data-theme=hc-dark],:root[data-theme=hc-light],
+:root[data-theme=departure],:root[data-theme=departure-light],:root[data-theme=phosphor],
+:root[data-theme=blueprint],:root[data-theme=sepia],:root[data-theme=night],
+:root[data-theme=paper],:root[data-theme=fldark],:root[data-theme=flpitch],:root:not([data-theme]){
+  --sans:"Geist",Inter,system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --head:"Geist","Geist",system-ui,-apple-system,sans-serif;
+  --r-sm:4px;
+  --r:6px;
+  --r-lg:8px;
+}
+
+/* ---------- Ink dark surface (default + pitch-dark themes) ---------- */
+:root,:root[data-theme=dark],:root[data-theme=fldark]{
+  --bg:#0a0a0a;
+  --panel:#0a0a0a;
+  --panel2:#111111;
+  --line:#262626;
+  --line2:#3d3d3d;
+  --text:#ededed;
+  --muted:#a1a1a1;
+  --dim:#888888;
+  --alt:#0070f3;
+  --grid:#0f0f0f;
+  --nom:#333333;
+  --pred:#565656;
+  --edge:rgba(255,255,255,.07);
+  --edge2:rgba(255,255,255,.11);
+  --scrim:rgba(0,0,0,.72);
+}
+
+/* ---------- Canvas light surface (light themes) ---------- */
+:root[data-theme=light],:root[data-theme=paper]{
+  --bg:#fafafa;
+  --panel:#ffffff;
+  --panel2:#f5f5f5;
+  --line:#ebebeb;
+  --line2:#d4d4d4;
+  --text:#171717;
+  --muted:#4d4d4d;
+  --dim:#888888;
+  --alt:#0070f3;
+  --grid:#efefef;
+  --nom:#c9c9c9;
+  --pred:#a1a1a1;
+  --edge:rgba(23,23,23,.08);
+  --edge2:rgba(23,23,23,.14);
+  --mapbg:#ececec;
+}
+
+/* High-contrast themes keep their chroma but adopt ink neutrals */
+:root[data-theme=hc-dark]{
+  --bg:#000000;--panel:#000000;--panel2:#0b0b0b;--line:#4d4d4d;--line2:#8c8c8c;
+  --alt:#0070f3;--nom:#616161;--pred:#8c8c8c;
+}
+:root[data-theme=hc-light]{
+  --bg:#ffffff;--panel:#ffffff;--panel2:#f5f5f5;--line:#5c5c5c;--line2:#171717;
+  --alt:#0761d1;--nom:#a1a1a1;--pred:#6d6d6d;
+}
+:root[data-theme=departure]{
+  --line:#303030;--line2:#474747;--panel:#1a1a1a;--panel2:#242424;--nom:#454545;--pred:#7d7d7d;
+}
+:root[data-theme=departure-light]{
+  --bg:#ececea;--panel:#f5f5f5;--panel2:#e4e4e2;--line:#d4d4d2;--line2:#bcbcbc;
+}
+:root[data-theme=sepia]{
+  --bg:#f2ede2;--panel:#faf7ef;--panel2:#ebe5d7;--line:#e0d7c3;--line2:#c9bda1;
+}
+
+/* ---------- Vercel stacked shadows ---------- */
+/* Level 2 subtle drop on cards; Level 5 modal stack on dialogs.
+   Apparent only on light surfaces — dark surfaces keep hairline definition. */
+:root[data-theme=light] .card,:root[data-theme=paper] .card,:root[data-theme=hc-light] .card,
+:root[data-theme=departure-light] .card,:root[data-theme=sepia] .card{
+  box-shadow:0 1px 1px rgba(0,0,0,.04),0 2px 4px rgba(0,0,0,.04);
+}
+:root[data-theme=light] .smkover,:root[data-theme=paper] .smkover{box-shadow:none}
+.consentcard,.setoverlay .consentcard{
+  box-shadow:0 1px 1px rgba(0,0,0,.05),0 8px 16px -4px rgba(0,0,0,.1),0 24px 32px -8px rgba(0,0,0,.15) !important;
+}
+
+/* ---------- Typography voice: negative tracking on display text ---------- */
+h1,h2,h3{letter-spacing:-.02em}
+.donecard h1{letter-spacing:-.035em;font-weight:600}
+.doneclock{letter-spacing:-.02em}
+.setwmname{letter-spacing:-.01em}
+.setfoot{font-family:var(--mono);letter-spacing:0}
+.chip{letter-spacing:.06em}
+
+/* ---------- Selection + scrollbar chrome ---------- */
+::selection{background:#ededed;color:#0a0a0a}
+:root[data-theme=light] ::selection,:root[data-theme=paper] ::selection,
+:root[data-theme=hc-light] ::selection,:root[data-theme=sepia] ::selection,
+:root[data-theme=departure-light] ::selection{background:#171717;color:#fafafa}
+
+/* ---------- Links ---------- */
+:root[data-theme=light] a,:root[data-theme=paper] a{color:#0761d1}
+
+/* ---------- Map / globe chrome stays neutral ---------- */
+.leaflet-container{background:var(--mapbg)}

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://clouds.stardash.live" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-sans-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-sans-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-mono-400.woff2" crossorigin>
+<link rel="preconnect" href="https://sats.stardash.live" crossorigin>
+<link rel="dns-prefetch" href="https://tiles.maps.eox.at">
+<link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
+<meta name="theme-color" content="#171717">
+<title>Streamer Mode — Aphelion</title>
+<meta name="description" content="How to use Aphelion's Streamer Mode on a live show: clean capture, a link for each OBS browser source, and a stream delay matched to the webcast.">
+<link rel="canonical" href="streaming-mode.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aphelion">
+<meta property="og:title" content="Streamer Mode — Aphelion">
+<meta property="og:description" content="How to use Aphelion's Streamer Mode on a live show: clean capture, a link for each OBS browser source, and a stream delay matched to the webcast.">
+<meta property="og:url" content="streaming-mode.html">
+<meta property="og:image" content="previews/aphelion.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aphelion. Live Starship telemetry. Starship coming down beside the launch tower on two engines.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon-32-D1nGeggQ-r2.png" sizes="32x32">
+<link rel="icon" type="image/png" href="assets/favicon-16-Db2Pncwz-r2.png" sizes="16x16">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-CX6lUgHN-r2.png">
+<script>
+try{
+  var S=JSON.parse(localStorage.getItem("sx_f13_settings_v1")||"{}");
+  var L=["light","hc-light","departure-light","sepia"];
+  if(["dark","hc-dark","departure","phosphor","blueprint","night"].concat(L).indexOf(S.theme)>=0){
+    document.documentElement.setAttribute("data-theme",S.theme);
+    document.documentElement.setAttribute("data-scheme",L.indexOf(S.theme)>=0?"light":"dark");
+  }
+}catch(e){}
+</script>
+  <script type="module" crossorigin src="assets/streaming-mode-D8Uqqc6y-r2.js"></script>
+  <link rel="stylesheet" crossorigin href="assets/streaming-mode-DZB0Z03j-r2.css">
+  <link rel="stylesheet" crossorigin href="assets/fonts-DydNjL-P-r2.css">
+<link rel="stylesheet" crossorigin href="assets/aphelion.css">
+</head>
+<body>
+<button class="themebtn" id="themeBtn" type="button" aria-label="Switch to light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.55 1.55M17.15 17.15l1.55 1.55M5.3 18.7l1.55-1.55M17.15 6.85l1.55-1.55"/></g><path class="i-moon" d="M19.6 14.6A8 8 0 0 1 9.4 4.4a8 8 0 1 0 10.2 10.2z"/></svg></button>
+<div class="wrap">
+  <header>
+    <div class="brand">APHELION</div>
+    <h1>Streamer Mode</h1>
+    <p class="upd">Using the dashboard on a live show &middot; updated 22 September 2026</p>
+  </header>
+  <main>
+    <p class="lede">Streamer Mode prepares the dashboard for capture in OBS or
+      any other broadcast software. This page explains each of its settings
+      and how to set them up.</p>
+    <section>
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(0.766 0.766) scale(0.9362)" stroke-width="1.816"><circle cx="12" cy="12" r="1.6"/><path d="M8.6 6.6a6.6 6.6 0 0 0 0 10.8"/><path d="M15.4 17.4a6.6 6.6 0 0 0 0-10.8"/><path d="M5.2 3.2a11.6 11.6 0 0 0 0 17.6"/><path d="M18.8 20.8a11.6 11.6 0 0 0 0-17.6"/></g></svg>Turning it on</h2>
+      <ol class="steps">
+        <li>Open the dashboard and press the <b>i</b> button in the top right.</li>
+        <li>Choose <b>Streamer Mode</b> in the list on the left.</li>
+        <li>Turn on <b>Streamer mode</b>. The other settings on the tab
+          appear.</li>
+      </ol>
+      <figure class="shot">
+        <div class="frame"><img src="assets/settings-top-1920-Dcg3AO2g-r2.jpg"
+             srcset="assets/settings-top-1920-Dcg3AO2g-r2.jpg 1920w, assets/settings-top-full-B5AktLcf-r2.jpg 2904w"
+             sizes="(max-width: 992px) calc(100vw - 40px), 952px" width="2904" height="2025"
+             alt="The Streamer Mode tab of the settings panel with Streamer mode on. Below the switch are the Setup guide row, the Stream delay row with a box reading 25 seconds and the Dashboard clock, and the Capture settings."></div>
+        <figcaption>The Streamer Mode tab, with a 25 second delay set.</figcaption>
+      </figure>
+      <p>Streamer mode on its own turns on the keyboard shortcuts below and stops
+        the Flight&nbsp;14 welcome card from appearing over the
+        dashboard.</p>
+    </section>
+    <section>
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(-4.459 -5.9) scale(1.3716)" stroke-width="1.239"><path d="M4.6 20.2C7.2 3.4 16.8 3.4 19.4 20.2"/><circle cx="12" cy="7.6" r="1.7"/></g></svg>The views</h2>
+      <p>Each browser source can open on one of three views. The films below
+        show each view in clean capture during the Flight&nbsp;14
+        simulation.</p>
+      <figure class="shot">
+        <div class="frame"><video class="film" data-film="data" muted loop playsinline preload="none"
+               poster="assets/data-poster-DstNdMk4-r2.jpg"
+               aria-label="The Data view in clean capture during the simulated ascent. The charts of altitude, speed, vertical speed and downrange draw as the clock counts through liftoff, max-Q, MECO and hot staging."></video>
+          <button class="playctl" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="i-play" d="M4.8 2.9v10.2L12.8 8z"/></svg></button></div>
+        <figcaption><b>Data.</b> The readouts, charts and mission events. The
+          link can open it on one console panel: Trajectory, Orbital, Thermal,
+          Profiles, Ground Track or Custom.</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="frame"><video class="film" data-film="traj" muted loop playsinline preload="none"
+               poster="assets/traj-poster-BjFNnwQk-r2.jpg"
+               aria-label="The Trajectory view in clean capture, following the ship through ascent over the Gulf of Mexico, with the readouts top right and the event timeline along the bottom."></video>
+          <button class="playctl" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="i-play" d="M4.8 2.9v10.2L12.8 8z"/></svg></button></div>
+        <figcaption><b>Trajectory.</b> The 3D globe with the phase, speed,
+          altitude, acceleration and downrange readouts, and the event
+          timeline.</figcaption>
+      </figure>
+      <figure class="shot">
+        <div class="frame"><video class="film" data-film="hero" muted loop playsinline preload="none"
+               poster="assets/hero-poster-fyymTXIj-r2.jpg"
+               aria-label="The ultra-clean Trajectory view. The ship stays in the centre while the Earth turns beneath it, from southern Africa in daylight into night over Indonesia."></video>
+          <button class="playctl" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="i-play" d="M4.8 2.9v10.2L12.8 8z"/></svg></button></div>
+        <figcaption><b>Trajectory, ultra-clean.</b> The globe only, with a
+          small Aphelion mark in the bottom right. The globe's controls
+          fold into one cog in the top left, which fades out when the pointer
+          stops moving.</figcaption>
+      </figure>
+      <p>On either Trajectory view, <b>Camera</b> sets how the globe is framed.
+        If the globe is moved, it returns to this framing after 10
+        seconds.</p>
+      <dl class="fields">
+        <dt>Free to move</dt><dd>The globe stays where it is left.</dd>
+        <dt>Follow the ship</dt><dd>The camera tracks the ship.</dd>
+        <dt>Whole Earth</dt><dd>The whole planet stays in frame.</dd>
+        <dt>Whole Earth, ship in the middle</dt><dd>The whole planet, north up, with the ship in the centre.</dd>
+      </dl>
+      <p>The dashboard's third tab, <b>Streams</b>, can also be opened from a
+        link.</p>
+    </section>
+    <section>
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(-2.163 -2.163) scale(1.1802)" stroke-width="1.44"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.1V12l3.4 2.1"/></g></svg>Stream delay</h2>
+      <p>The webcast reaches a show some time after the events it shows. The
+        dashboard does not have that lag, so without a delay it shows events
+        before the viewers see them on the webcast.</p>
+      <p>The stream delay holds the whole dashboard back by a set number of
+        seconds: the clock, the countdown, every number, chart and event, the
+        map and the globe. Data appears when the delayed clock reaches the
+        moment it describes.</p>
+      <figure class="shot">
+        <div class="frame"><video class="film" data-film="delay" muted loop playsinline preload="none"
+               poster="assets/delay-poster-CzlQ6Ds--r2.jpg"
+               aria-label="The Stream delay row. The +5 button is pressed five times and the Dashboard clock moves five seconds further behind the Without delay clock each time."></video>
+          <button class="playctl" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="i-play" d="M4.8 2.9v10.2L12.8 8z"/></svg></button></div>
+        <figcaption>Each press of <b>+5</b> moves the Dashboard clock five
+          seconds back. <b>Without delay</b> shows the time with no
+          delay.</figcaption>
+      </figure>
+      <h3>Matching it to the webcast</h3>
+      <ol class="steps">
+        <li>Put the webcast, as your show receives it, next to the Streamer
+          Mode settings.</li>
+        <li>Compare the webcast's clock with the <b>Dashboard clock</b> on the
+          right of the Stream delay row.</li>
+        <li>If the dashboard is ahead, add delay. If it is behind, remove
+          delay. Use <b>&minus;5</b>, <b>&minus;1</b>, <b>+1</b>, <b>+5</b>,
+          or type a number of seconds from 0 to 300.</li>
+        <li>Adjust until both clocks change second at the same moment.</li>
+        <li>Copy your links again so they include the delay (see
+          <a href="#links">Links for browser sources</a>).</li>
+      </ol>
+      <p class="example">Example: the webcast reads <b>T+02:20</b> and the
+        Dashboard clock reads <b>T+02:45</b>. Add 25 seconds and both read
+        <b>T+02:20</b>.</p>
+      <p class="warn"><b>Set the delay before the show.</b> Lowering it
+        mid-flight moves the clock forward at once. Raising it holds new data
+        until the delayed clock catches up; what is already on screen stays.</p>
+      <p>While a delay is set, the Time panel in the console shows a
+        <b>STREAM DELAY</b> row. Flight&nbsp;13 replays and the Flight&nbsp;14
+        simulation are never delayed.</p>
+    </section>
+    <section>
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(-2.711 -3.418) scale(1.2848)" stroke-width="1.html"><circle cx="6.4" cy="5.6" r="1.5"/><path d="M10.6 5.6h7.4"/><circle cx="6.4" cy="12" r="1.5"/><path d="M10.6 12h7.4"/><circle cx="6.4" cy="18.4" r="1.5"/><path d="M10.6 18.4h4.6"/></g></svg>Capture settings</h2>
+      <dl class="fields">
+        <dt>Clean capture</dt>
+        <dd>Removes the top bar, the footer and the scroll bars, and hides the
+          pointer after it stops moving for 2 seconds.</dd>
+        <dt>Ultra-clean trajectory</dt>
+        <dd>On the Trajectory view, shows the globe only. It removes the top
+          bar by itself, so Clean capture does not need to be on.</dd>
+        <dt>Sharpest map imagery</dt>
+        <dd>On by default in Streamer Mode. Draws the map and the globe at the
+          screen's full resolution, with finer detail on the globe. It uses
+          more memory and data.</dd>
+      </dl>
+    </section>
+    <section>
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(-3.288 -3.127) scale(1.2531)" stroke-width="1.357"><path d="M19.9 12a7.9 7.9 0 1 1-2.4-5.6"/><path d="M20.3 4.4v4.5h-4.5"/></g></svg>Keyboard shortcuts</h2>
+      <p>The shortcuts work while Streamer mode is on. In OBS, right click the
+        browser source and choose <b>Interact</b> to send key presses to
+        it.</p>
+      <table class="keys">
+        <tbody>
+          <tr><td><kbd>,</kbd></td><td>Open or close the Streamer Mode settings</td></tr>
+          <tr><td><kbd>H</kbd></td><td>Clean capture on or off</td></tr>
+          <tr><td><kbd>U</kbd></td><td>Ultra-clean trajectory on or off</td></tr>
+          <tr><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></td><td>Data, Trajectory, Streams</td></tr>
+          <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Delay one second less or more</td></tr>
+          <tr><td><kbd>{</kbd> <kbd>}</kbd></td><td>Delay five seconds less or more</td></tr>
+        </tbody>
+      </table>
+      <figure class="shot">
+        <div class="frame"><video class="film" data-film="keys" muted loop playsinline preload="none"
+               poster="assets/keys-poster-DwpE7pR_-r2.jpg"
+               aria-label="The Data view with the top bar showing. H hides the top bar, 2 opens the Trajectory view, and U switches ultra-clean on and off."></video>
+          <button class="playctl" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path class="i-pause" d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z"/><path class="i-play" d="M4.8 2.9v10.2L12.8 8z"/></svg></button></div>
+        <figcaption><b>H</b>, then <b>2</b>, then <b>U</b>. A note in the
+          bottom left confirms each change.</figcaption>
+      </figure>
+      <p>A change to the delay or the capture made from the keyboard shows a
+        note in the bottom left corner for a moment. It is visible in the
+        capture while it is there.</p>
+    </section>
+    <section id="links">
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(-3.529 -3.529) scale(1.2941)" stroke-width="1.3136"><path d="M3.5 3.5h7v7h-7zM13.5 3.5h7v7h-7zM3.5 13.5h7v7h-7z"/><path d="M14 20.5h6.5V14"/></g></svg>Links for browser sources</h2>
+      <p>Under <b>Link for a browser source</b>, choose a <b>View</b>, and a
+        <b>Panel</b> or <b>Camera</b> if it applies, then press <b>Copy
+        link</b>. The link carries the current delay and capture settings.</p>
+      <ol class="steps">
+        <li>In OBS, add a <b>Browser</b> source.</li>
+        <li>Paste the link as its URL.</li>
+        <li>Set the width and height to your canvas, for example
+          1920&nbsp;x&nbsp;1080.</li>
+        <li>Repeat with a new link for each view you want.</li>
+      </ol>
+      <figure class="shot">
+        <div class="frame"><img src="assets/settings-link-1920-WoKK3iJR-r2.jpg"
+             srcset="assets/settings-link-1920-WoKK3iJR-r2.jpg 1920w, assets/settings-link-full-BaXaCBE5-r2.jpg 2904w"
+             sizes="(max-width: 992px) calc(100vw - 40px), 952px" width="2904" height="2025" loading="lazy"
+             alt="The Streamer Mode tab scrolled to Link for a browser source. View is set to Trajectory, ultra-clean, Camera to Whole Earth, ship in the middle, and the link box reads https://stardash.live/?streamer=1&amp;clean=0&amp;delay=25&amp;hires=1&amp;ultra=1&amp;tab=traj&amp;cam=fitship."></div>
+        <figcaption>A link for the ultra-clean Trajectory view, framed on the
+          whole Earth.</figcaption>
+      </figure>
+      <h3>Link parameters</h3>
+      <code class="url">https://stardash.live/?streamer=1&amp;clean=1&amp;delay=25&amp;tab=data&amp;pane=map</code>
+      <dl class="fields">
+        <dt>streamer</dt><dd><code>1</code> turns on Streamer mode. It is also on when <code>clean</code>, <code>delay</code>, <code>ultra</code> or <code>hires</code> is present.</dd>
+        <dt>clean</dt><dd><code>1</code> or <code>0</code>. Clean capture.</dd>
+        <dt>delay</dt><dd>Seconds, 0 to 300, to one decimal place. A value out of range is clamped; an invalid one is 0.</dd>
+        <dt>tab</dt><dd><code>data</code>, <code>traj</code> or <code>stream</code>. The view that opens.</dd>
+        <dt>ultra</dt><dd><code>1</code> or <code>0</code>. Ultra-clean trajectory.</dd>
+        <dt>hires</dt><dd><code>1</code> or <code>0</code>. Sharpest map imagery.</dd>
+        <dt>cam</dt><dd><code>follow</code>, <code>fit</code> or <code>fitship</code>, with <code>tab=traj</code>. Follow the ship, Whole Earth, or Whole Earth with the ship in the middle.</dd>
+        <dt>pane</dt><dd><code>traj</code>, <code>orbit</code>, <code>therm</code>, <code>path</code>, <code>map</code> or <code>custom</code>, with <code>tab=data</code>. The console panel that opens.</dd>
+      </dl>
+      <p>A link's settings apply to that page only and are never saved, so
+        sources cannot change each other. A change made in a source's settings
+        panel lasts until that source reloads; after that, the link's settings
+        apply again.</p>
+    </section>
+    <section>
+      <h2><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g class="hg" transform="translate(0.766 0.766) scale(0.9362)" stroke-width="1.816"><circle cx="12" cy="12" r="1.6"/><path d="M8.6 6.6a6.6 6.6 0 0 0 0 10.8"/><path d="M15.4 17.4a6.6 6.6 0 0 0 0-10.8"/><path d="M5.2 3.2a11.6 11.6 0 0 0 0 17.6"/><path d="M18.8 20.8a11.6 11.6 0 0 0 0-17.6"/></g></svg>OBS notes</h2>
+      <ul>
+        <li>Leave <b>Shutdown source when not visible</b> off for a source that
+          must be ready the moment you switch to it. A source that restarts
+          reloads the page and rebuilds its history.</li>
+        <li>Test every link in your OBS setup before the show, check the keys
+          through Interact, and set the delay against the real webcast.</li>
+        <li>Keep the map credit on screen. The satellite imagery requires it.
+          In ultra-clean it moves to the top right.</li>
+        <li>Use a Flight&nbsp;13 replay or the Flight&nbsp;14 simulation to
+          rehearse a layout. Neither is delayed.</li>
+        <li>Streamer Mode contacts no new services and sends nothing about you
+          or your show. See the <a href="privacy.html">privacy policy</a>.</li>
+      </ul>
+    </section>
+  </main>
+  <footer>
+    <a class="btn" href="index.html">Return to Dashboard</a>
+  </footer>
+</div>
+</body>
+
+</html>

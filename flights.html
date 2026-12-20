@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://clouds.stardash.live" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-sans-400.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-sans-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-mono-400.woff2" crossorigin>
+<link rel="preconnect" href="https://sats.stardash.live" crossorigin>
+<link rel="dns-prefetch" href="https://tiles.maps.eox.at">
+<link rel="dns-prefetch" href="https://gibs.earthdata.nasa.gov">
+<meta name="theme-color" content="#ffffff">
+<title>Compare Flights | Aphelion</title>
+<meta name="description" content="Every recorded Starship flight on one set of charts: altitude, speed, heating, orbit and ground track, played back together.">
+<link rel="canonical" href="flights.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Aphelion">
+<meta property="og:title" content="Compare Flights | Aphelion">
+<meta property="og:description" content="Every recorded Starship flight on one set of charts: altitude, speed, heating, orbit and ground track, played back together.">
+<meta property="og:url" content="flights.html">
+<meta property="og:image" content="previews/aphelion.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Aphelion. Live Starship telemetry. Starship coming down beside the launch tower on two engines.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon-16-Db2Pncwz-r2.png" sizes="16x16">
+<link rel="icon" type="image/png" href="assets/favicon-32-D1nGeggQ-r2.png" sizes="32x32">
+<link rel="icon" type="image/png" href="assets/favicon-48-CUUchTTO-r2.png" sizes="48x48">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon-CX6lUgHN-r2.png">
+<script>
+/* LIGHT OR DARK, before first paint: LIGHT unless the address says th=dark,
+   or th=auto (the device's own preference). Light is the "paper" palette;
+   dark is "flpitch", or "fldark" with dk=charcoal (all in flights.css). Both
+   defaults are the user's (2026-11-26). The dashboard's saved theme is not
+   read and nothing is written; flights.ts keeps this current (applyTheme()). */
+(function(){
+  var th=(location.search.match(/[?&]th=(light|dark|auto)\b/)||[])[1]||"light";
+  var dark=th==="dark"||(th==="auto"&&!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches));
+  var pitch=!/[?&]dk=charcoal\b/.test(location.search);
+  var r=document.documentElement;
+  if(dark){r.setAttribute("data-theme",pitch?"flpitch":"fldark");r.setAttribute("data-scheme","dark");r.style.colorScheme="dark";}
+  else{r.setAttribute("data-theme","paper");r.setAttribute("data-scheme","light");r.style.colorScheme="light";}
+})();
+/* ⚠️ THIS PAGE IS ALWAYS SQUARE-CORNERED (G0), whatever theme or corner style
+   the dashboard has saved; flights.ts holds it there after every theme change
+   and never writes it back to the saved settings. */
+document.documentElement.setAttribute("data-corner","g0");
+</script>
+<link  rel="stylesheet" href="lib/leaflet-1.9.4/leaflet.css"
+      integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H"
+      crossorigin="">
+<link rel="stylesheet" crossorigin href="assets/index-BHKypllz-r2.css">
+<link rel="stylesheet" crossorigin href="assets/fonts-DydNjL-P-r2.css">
+<link rel="stylesheet" crossorigin href="assets/flights-BosRHu7S-r2.css">
+  <script type="module" crossorigin src="assets/flights-4wE61Y-P-r2.js"></script>
+  
+<link rel="stylesheet" crossorigin href="assets/aphelion.css">
+</head>
+<body class="replay-on fl-page">
+<div class="wrap">
+  <header class="top">
+    <div class="brand">APHELION<span class="sep">/</span><b>FLIGHTS</b><span class="ship"><span class="sep">/</span><span id="brandShip">COMPARE</span></span></div>
+    <div class="hudgroup">
+      <div class="hudbar">
+      <div class="hudinner" id="hudReplay">
+        <span class="replaybadge" title="Recorded flight data, not live">REPLAY</span>
+        <div class="hudseg rpseg">
+          <button id="rpPlay" type="button" title="Play" aria-label="Play" data-playing="0"><svg class="rpi rpi-pause" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2" y="1.5" width="2.8" height="9" fill="currentColor"/><rect x="7.2" y="1.5" width="2.8" height="9" fill="currentColor"/></svg><svg class="rpi rpi-play" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg></button>
+        </div>
+        <div class="hudseg rpseg rpscrub">
+          <input id="replayScrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Scrub playback position">
+          <span id="replayClock">T+00:00:00</span>
+        </div>
+        <div class="hudseg rpseg">
+          <span id="rpSpeeds">
+            <button type="button" data-sp="1" class="sel">1&times;</button
+            ><button type="button" data-sp="10">10&times;</button
+            ><button type="button" data-sp="60">60&times;</button
+            ><button type="button" data-sp="600">600&times;</button>
+          </span>
+        </div>
+        <div class="hudseg rpseg">
+          <button id="rpExit" type="button" title="Back to the start of the window (Home)" aria-label="Back to the start of the window">RESET</button>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="tabs" id="phaseTabs" role="tablist" aria-label="Part of the flight">
+      <button type="button" data-phase="ascent" role="tab" aria-selected="false">Ascent</button>
+      <button type="button" data-phase="coast" role="tab" aria-selected="false">Coast</button>
+      <button type="button" data-phase="entry" role="tab" aria-selected="false">Entry</button>
+      <button type="button" data-phase="landing" role="tab" aria-selected="false">Landing</button>
+      <button type="button" data-phase="full" role="tab" aria-selected="true" class="on">Full</button>
+    </div>
+    <button id="btnSettings" class="gear" type="button" aria-label="Info &amp; settings" title="Info &amp; settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.7" r="1" fill="currentColor" stroke="none"/></svg>
+    </button>
+  </header>
+  <section class="grid">
+    <div class="card span12 flcard" id="laneCard">
+      <div class="flhead">
+        <h3>Flights <span class="rt" id="laneSub">values at the playhead</span></h3>
+        <div class="flalign" data-tool="d">
+          <span class="flalab" id="drawLab">Draw</span>
+          <div class="xtog" id="diffSeg" role="radiogroup" aria-labelledby="drawLab">
+            <button type="button" data-dv="0" role="radio" aria-checked="true" class="on">Overlay</button><button type="button" data-dv="1" role="radio" aria-checked="false">Difference</button>
+          </div>
+        </div>
+        <div class="flalign">
+          <span class="flalab" id="alignLab">Line up at</span>
+          <div class="xtog" id="alignSeg" role="radiogroup" aria-labelledby="alignLab">
+            <button type="button" data-align="t0" role="radio" aria-checked="true" class="on">Liftoff</button><button type="button" data-align="entry" role="radio" aria-checked="false">Entry</button><button type="button" data-align="land" role="radio" aria-checked="false">Landing</button>
+          </div>
+          <div class="flpick" id="alignEv" data-tool="e">
+            <button type="button" class="xsel flpickb" id="alignEvBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="alignEvList" aria-label="Line up at a published event"><span class="flpickv">Event</span></button>
+            <div class="flpickl" id="alignEvList" role="listbox" aria-label="Line up at a published event" tabindex="-1" hidden></div>
+          </div>
+        </div>
+        <button type="button" class="xtog1" id="measBtn" data-tool="m" aria-pressed="false" title="Drag across a figure to measure it (or hold M)">Measure</button>
+      </div>
+      <div class="lanes" id="lanes" role="list"></div>
+      <p class="flstat" id="flStat" role="status" aria-live="polite">Loading the recordings&hellip;</p>
+    </div>
+  </section>
+  <section class="grid flwall" id="wall"></section>
+  <div class="foot" id="flFoot">
+    <span class="flwide"><b>Data</b> the derived files on <a href="archive.html">/archive</a>, recorded live from SpaceX&rsquo;s feed</span>
+    <span class="flnarrow"><b>Data</b> <a href="archive.html">/archive</a></span>
+    <span class="flwide"><b>Time</b> one clock, lined up at liftoff, entry or landing</span>
+    <span class="flnarrow"><b>Time</b> one clock</span>
+    <span class="flwide flmouse"><b>Zoom</b> drag a box, Shift for a slice; double-click clears it</span>
+    <span class="flwide fltouch"><b>Seek</b> tap a chart to move the playhead</span>
+    <span class="flnarrow"><b>Seek</b> tap a chart</span>
+    <span class="footlink"><a href="index.html">Dashboard</a></span>
+    <span class="footlink"><a href="privacy.html"><span class="flwide">Privacy Policy</span><span class="flnarrow">Privacy</span></a></span>
+  </div>
+</div>
+<div id="settingsOverlay" class="setoverlay">
+  <div class="setpanel" role="dialog" aria-modal="true" aria-label="Info and settings">
+    <div class="sethead"><span>Info &amp; Settings</span>
+      <button type="button" class="setclose" id="setClose" aria-label="Close settings">&#10005;</button></div>
+    <div class="setmain">
+      <div class="setside">
+      <nav class="setnav" role="tablist" aria-label="Settings categories">
+        <button type="button" class="setnavbtn on" role="tab" id="settab-flights"
+                data-setcat="flights" aria-selected="true" aria-controls="setcat-flights">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 19.5h17"/><path d="M4 16c3-1 5-5 8-9"/><path d="M4 17.5c4-.6 8-3.6 12-9.5" stroke-dasharray="2.2 2.2"/></svg>
+          <span>Flights</span>
+        </button>
+        <button type="button" class="setnavbtn" role="tab" id="settab-advanced"
+                data-setcat="advanced" aria-selected="false" aria-controls="setcat-advanced">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>
+          <span>Advanced</span>
+        </button>
+        <button type="button" class="setnavbtn" role="tab" id="settab-appearance"
+                data-setcat="appearance" aria-selected="false" aria-controls="setcat-appearance">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z" fill="currentColor" stroke="none"/></svg>
+          <span>Appearance</span>
+        </button>
+        <button type="button" class="setnavbtn" role="tab" id="settab-about"
+                data-setcat="about" aria-selected="false" aria-controls="setcat-about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 11.2v5"/><path d="M12 7.6v.7"/></svg>
+          <span>About</span>
+        </button>
+      </nav>
+      <div class="setsign">
+        <div class="setnews" id="setNews">
+          <div class="setnewsk">New in v3.41</div>
+          <div class="setnewst">Export Figures</div>
+          <p class="setnewsp">Download any comparison chart as a clean figure or as its numbers, picking the flights and the time span.</p>
+          <button type="button" class="setnewsgo" id="setNewsGo">Take a look &rarr;</button>
+        </div>
+        <div class="setwm">
+          <div class="setwmname" aria-hidden="true">Aphelion</div>
+          <div class="setwmver" id="flWmVer"></div>
+        </div>
+      </div>
+      </div>
+      <div class="setbody">
+        <section class="setcat" id="setcat-flights" role="tabpanel" aria-labelledby="settab-flights">
+        <section class="setgroup">
+          <h4>The data</h4>
+          <div class="setrow">
+            <div class="setlabel">Smooth speed &amp; acceleration<span class="sethint">Speed, acceleration, pressure, heating and the orbit charts are all worked out from the change in position between samples, so small timing variations in the feed show up as spikes. With this on, each value is averaged over the 45 seconds either side of it, the same span for every flight, which takes out most of the spikes and barely touches the real changes. Turn it off to see every value exactly as it comes from the published file.</span></div>
+            <label class="switch"><input type="checkbox" id="smoothToggle" checked aria-label="Smooth speed and acceleration"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Show the published timelines<span class="sethint">Marks SpaceX&rsquo;s published events on the charts: named for the reference flight, and a short tick in each other flight&rsquo;s colour. The flight lanes always show them.</span></div>
+            <label class="switch"><input type="checkbox" id="eventsToggle" checked aria-label="Show the published timelines on the charts"><span class="track"><span class="knob"></span></span></label>
+          </div>
+        </section>
+        <section class="setgroup">
+          <h4>This view</h4>
+          <div class="setrow">
+            <div class="setlabel">Link to this view<span class="sethint">The address already holds the flights you have on, the part of the flight, how they are lined up and where the playhead is, so a copy of it opens this same view.</span></div>
+            <button type="button" class="setbtn" id="copyLink">Copy link</button>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Start again<span class="sethint">Every flight on, the whole flight, lined up at liftoff, the playhead at liftoff.</span></div>
+            <button type="button" class="setbtn" id="resetView">Reset</button>
+          </div>
+        </section>
+        </section>
+        <section class="setcat" id="setcat-advanced" role="tabpanel" aria-labelledby="settab-advanced" hidden>
+        <section class="setgroup">
+          <h4>Advanced tools</h4>
+          <div class="setrow setmaster">
+            <div class="setlabel">Turn every tool on<span class="sethint">Tools for looking closely at the recordings: measuring, differences, noise, the samples themselves, tables and a sighting check. Each one is also its own switch below. Like the rest of the view, they are part of the page&rsquo;s address.</span></div>
+            <label class="switch"><input type="checkbox" id="toolAll" aria-label="Turn every advanced tool on"><span class="track"><span class="knob"></span></span></label>
+          </div>
+        </section>
+        <section class="setgroup">
+          <h4>The tools</h4>
+          <div class="setrow">
+            <div class="setlabel">Measure<span class="sethint">Drag across a figure with <b>Measure</b> pressed, or with <kbd>M</kbd> held, to measure that span: each flight&rsquo;s change, its mean rate, and the rate of the straight line that best fits its samples, with how far that rate could be out. <kbd>Esc</kbd> clears it.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-m" aria-label="Measure"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Difference<span class="sethint">Draws each flight as its difference from the reference flight at the same moment, so the gaps between them read straight off the figure. Switched with <b>Overlay</b> and <b>Difference</b> above the flights.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-d" aria-label="Difference"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Line up on any event<span class="sethint">Adds every published event the flights share to the line-up, so they can be laid over each other at stage separation, an engine cut-off or any other moment their timelines name.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-e" aria-label="Line up on any event"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Custom figure<span class="sethint">A figure of your own after the others: any quantity against any other, or against time.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-c" aria-label="Custom figure"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Samples and gaps<span class="sethint">Rings every recorded sample on the figures, where they are far enough apart to see, and marks the stretches where a recording has no position, on the figures and in the flight lanes.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-s" aria-label="Samples and gaps"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Noise bands<span class="sethint">Shades two standard deviations of each recording&rsquo;s own scatter either side of its line, worked out from how far each sample sits from the curve through its neighbours. Where two flights&rsquo; bands overlap, the difference between them is within the noise.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-n" aria-label="Noise bands"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Event table<span class="sethint">A table of every flight&rsquo;s altitude, speed and vertical speed at each event in its own published timeline, against the reference flight.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-t" aria-label="Event table"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Window statistics<span class="sethint">With the figures zoomed in, a small table under each one: every flight&rsquo;s value at the start and the end of the window, the change, the lowest, the highest, the average and the number of samples.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-w" aria-label="Window statistics"><span class="track"><span class="knob"></span></span></label>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">Sighting check<span class="sethint">Type a place and a moment to see where each flight was in the sky from there: its direction, height above the horizon and distance, whether it was in sunlight, and how dark the sky was. The place is never saved or sent.</span></div>
+            <label class="switch"><input type="checkbox" id="tool-k" aria-label="Sighting check"><span class="track"><span class="knob"></span></span></label>
+          </div>
+        </section>
+        </section>
+        <section class="setcat" id="setcat-appearance" role="tabpanel" aria-labelledby="settab-appearance" hidden>
+        <section class="setgroup">
+          <h4>Theme</h4>
+          <div class="setrow">
+            <div class="setlabel">Light or dark<span class="sethint"><b>Match my device</b> follows your system&rsquo;s light or dark setting, and changes with it. <b>Light</b> is the white page the figures are printed on; <b>Dark</b> is the same page for a dark room. A choice made here is part of the page&rsquo;s address, so a copied link opens in it too. Downloaded figures are always on white.</span></div>
+            <div class="segmented" id="themeSeg" role="radiogroup" aria-label="Light or dark">
+              <button type="button" data-th="auto" role="radio" aria-checked="false">Device</button>
+              <button type="button" data-th="light" role="radio" aria-checked="true" class="on">Light</button>
+              <button type="button" data-th="dark" role="radio" aria-checked="false">Dark</button>
+            </div>
+          </div>
+          <div class="setrow">
+            <div class="setlabel">How dark<span class="sethint"><b>Charcoal</b> is a soft near-black, easy on the eyes for long reading. <b>Pitch dark</b> is the Aphelion dashboard&rsquo;s own black and greys, so moving between the two pages feels like one. Used whenever the page is dark.</span></div>
+            <div class="segmented" id="darkSeg" role="radiogroup" aria-label="How dark">
+              <button type="button" data-dk="charcoal" role="radio" aria-checked="false">Charcoal</button>
+              <button type="button" data-dk="pitch" role="radio" aria-checked="true" class="on">Pitch dark</button>
+            </div>
+          </div>
+        </section>
+        </section>
+        <section class="setcat" id="setcat-about" role="tabpanel" aria-labelledby="settab-about" hidden>
+        <section class="setgroup">
+          <h4>What this is</h4>
+          <div class="setrow col">
+            <div class="setlabel">Compare flights<span class="sethint">Every Starship flight Aphelion recorded, on one set of charts. The numbers are the derived files on the archive page, worked out from the positions SpaceX published during each flight. Nothing here is modelled except where a chart says so: dynamic pressure and heating use a standard atmosphere, and the orbit charts are the orbit the ship was on at each moment.</span></div>
+          </div>
+          <div class="setrow col">
+            <div class="setlabel">Lining the flights up<span class="sethint"><b>Liftoff</b> puts every flight on the same clock. <b>Entry</b> slides each one so they all pass 100&nbsp;km on the way down together. <b>Landing</b> slides them so they all come down together: Flight&nbsp;15 at the first position on the tower, and Flights&nbsp;13 and 14 where their descent would have reached the water, as neither recording caught the moment itself.</span></div>
+          </div>
+        </section>
+        <section class="setgroup">
+          <h4>Elsewhere</h4>
+          <div class="setrow col">
+            <div class="setlabel">The files<span class="sethint">Download the recordings these charts are drawn from.</span></div>
+            <a class="setbtn" href="archive.html">Open the archive</a>
+          </div>
+          <div class="setrow col">
+            <div class="setlabel">Back to Aphelion<span class="sethint">The live Starship telemetry dashboard.</span></div>
+            <a class="setbtn" href="index.html">Open the dashboard</a>
+          </div>
+          <div class="setfoot">Flights &middot; Aphelion &middot; <span id="flVer">v3.46.38.903</span> &middot; <a href="privacy.html">Privacy</a></div>
+        </section>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+<dialog id="flx" class="flx" aria-labelledby="flxT">
+  <div class="sethead flxhead"><span id="flxT">Export</span><button type="button" class="setclose" id="flxClose" aria-label="Close">&#10005;</button></div>
+  <div class="flxbody">
+    <div class="flxform">
+      <section class="flxgrp"><h4>What to export</h4>
+      <label class="flxrow"><span class="flxk">Figure</span><select id="flxFig"></select></label>
+      <fieldset class="flxrow"><legend class="flxk">Flights</legend><div id="flxFl" class="flxopts"></div></fieldset>
+      <fieldset class="flxrow"><legend class="flxk">Span</legend>
+        <div class="flxopts col">
+          <label><input type="radio" name="flxSpan" value="view" checked> This view <em id="flxViewTxt"></em></label>
+          <label><input type="radio" name="flxSpan" value="all"> Whole recordings <em id="flxAllTxt"></em></label>
+          <label class="flxcustom"><input type="radio" name="flxSpan" value="custom"> From <input type="text" id="flxFrom" spellcheck="false" autocomplete="off" aria-label="Span start"> to <input type="text" id="flxTo" spellcheck="false" autocomplete="off" aria-label="Span end"></label>
+        </div>
+        <p class="flxhint" id="flxLineup"></p>
+        <p class="flxhint">Write a time as T+1:30:00, 1:30 or 5400 (seconds), a minus sign before it. E or L in front of it reads it from entry or landing instead.</p>
+      </fieldset>
+      </section>
+      <section class="flxgrp"><h4>As</h4>
+      <fieldset class="flxrow"><legend class="flxk">Format</legend>
+        <div class="flxopts">
+          <label><input type="radio" name="flxFmt" value="png" checked> Figure, PNG</label>
+          <label><input type="radio" name="flxFmt" value="svg"> Figure, SVG</label>
+          <label><input type="radio" name="flxFmt" value="pdf"> Figure, PDF</label>
+          <label><input type="radio" name="flxFmt" value="csv"> Numbers, CSV</label>
+          <label><input type="radio" name="flxFmt" value="mp4"> Video, MP4</label>
+        </div>
+      </fieldset>
+      <p class="flxhint flxfmtnote" id="flxFmtNote" hidden>A vector figure: every line and word stays sharp at any size, and opens in a vector drawing program to edit. The size sets its proportions.</p>
+      <div id="flxPng">
+        <label class="flxrow"><span class="flxk">Size</span><select id="flxSize"></select></label>
+        <label class="flxrow"><span class="flxk">Title</span><input type="text" id="flxTitle" spellcheck="false" autocomplete="off"></label>
+        <label class="flxrow flxinl"><span class="flxk">Events</span><span><input type="checkbox" id="flxEv" checked> Mark the published events</span></label>
+      </div>
+      <div id="flxMp4" hidden>
+        <label class="flxrow"><span class="flxk">Length</span><span class="flxinl2"><input type="text" id="flxSecs" value="20" inputmode="decimal" aria-label="Video length in seconds"> s, with the last frame held for 1 s</span></label>
+        <label class="flxrow"><span class="flxk">Frame rate</span><select id="flxFps"><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></label>
+        <label class="flxrow flxinl"><span class="flxk">Clock</span><span><input type="checkbox" id="flxClock" checked> Show the clock, running with the data</span></label>
+      </div>
+      <div id="flxCsv" hidden>
+        <fieldset class="flxrow"><legend class="flxk">Layout</legend>
+          <div class="flxopts col">
+            <label><input type="radio" name="flxLay" value="long" checked> Every recorded sample, one row each</label>
+            <label><input type="radio" name="flxLay" value="wide"> One row every <input type="text" id="flxStep" value="10" inputmode="decimal" aria-label="Step in seconds"> s, a column per flight</label>
+          </div>
+        </fieldset>
+      </div>
+      </section>
+    </div>
+    <div class="flxside">
+      <div class="flxstage" id="flxStage">
+        <canvas id="flxPrev" class="flxprev" aria-label="Preview of the figure"></canvas>
+        <div id="flxCsvPrev" class="flxgrid" hidden tabindex="0" role="region" aria-label="Preview of the CSV"></div>
+      </div>
+      <div class="flxfoot"><span id="flxMsg" role="status" aria-live="polite"></span><button type="button" class="flxgo" id="flxGo">Download</button></div>
+    </div>
+  </div>
+</dialog>
+<script  src="lib/leaflet-1.9.4/leaflet.js"
+        integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH"
+        crossorigin="" onerror="window.__leafletFailed=true"></script>
+</body>
+
+</html>
